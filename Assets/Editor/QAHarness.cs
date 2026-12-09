@@ -57,6 +57,7 @@ public static class QAHarness
     const string RespawnsKey = "QAHarness.Respawns";
     const string SubKey = "QAHarness.Sub";
     const string F1Key = "QAHarness.F1";
+    const string SettleAtKey = "QAHarness.SettleAt";
     const string F2Key = "QAHarness.F2";
     const string StressShotKey = "QAHarness.StressShot";
     const string CapturedMidKey = "QAHarness.CapturedMid";
@@ -860,6 +861,17 @@ public static class QAHarness
     // NOTE: sub 2 of step 9 is handled inside StepStress via a second pass:
     // after firing, OnUpdate re-enters StepStress with sub==2; it waits for
     // rest, runs the settle assertions, then returns to sub 1.
+    //
+    // Grace period (Phase 4 QA, 2026-12-09): the assertions test the SETTLED
+    // state, so once every puck reports resting we wait 0.25 s real time
+    // before asserting. Reason: GameManager's stacked-puck snap runs in
+    // FixedUpdate, one physics step AFTER a puck comes to rest — a puck that
+    // lands on another (axis-aligned boxes stack stably now that Y rotation
+    // is frozen) is resting stacked for exactly one step before the snap
+    // moves it. Asserting in that 0.02 s window tested an intermediate
+    // state, not the settled state (run 11: stress-settle-shot-1 failed on
+    // a puck at y=1.40 that the snap corrected immediately after). The snap
+    // itself is correct game behaviour; the wait lets it run.
     static void StepStressSettle(GameManager gm, double now)
     {
         foreach (var p in gm.Pucks) if (!p.IsResting)
@@ -871,8 +883,17 @@ public static class QAHarness
                 Assert(false, "stress-settle-timeout-shot-" + SessionState.GetInt(StressShotKey, 0), "pucks did not come to rest within 15 s of the shot");
                 SetSub(1, 600f);
             }
+            // A puck started moving again (e.g. a snap moved a stacked one):
+            // the settle clock restarts once all are resting again.
+            SessionState.SetFloat(SettleAtKey, 0f);
             return;
         }
+        if (SessionState.GetFloat(SettleAtKey, 0f) <= 0f)
+        {
+            SessionState.SetFloat(SettleAtKey, NowF());
+            return;
+        }
+        if (NowF() - SessionState.GetFloat(SettleAtKey, 0f) < 0.25f) return;
         var cfg = gm.boardConfig;
         bool allOk = true; string worst = "";
         for (int i = 0; i < gm.Pucks.Count; i++)

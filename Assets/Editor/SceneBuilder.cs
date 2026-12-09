@@ -743,7 +743,12 @@ public static class SceneBuilder
         ui.pausePanel = pause;
 
         // ---- Round end ----
-        var roundEnd = Panel(canvasGo, "RoundEndPanel", new Color(0.07f, 0.08f, 0.12f, 1f));
+        // Phase 5 polish: dimmed backdrop (alpha 0.55, was opaque 1.0) so
+        // the board shows through behind the win text, plus a centred
+        // banner pill behind the text so it stays readable over the board.
+        var roundEnd = Panel(canvasGo, "RoundEndPanel", new Color(0.07f, 0.08f, 0.12f, 0.55f));
+        var roundEndBanner = Panel(roundEnd, "RoundEndBanner", new Color(0.05f, 0.06f, 0.10f, 0.80f));
+        Rect(roundEndBanner, new Vector2(0f, 30f), new Vector2(960f, 200f));
         ui.roundEndText = MakeText(roundEnd, "RoundEndText", "Player 1 wins the round!", 44, new Vector2(0f, 80f), new Vector2(900f, 60f), Gold, true);
         MakeText(roundEnd, "RoundEndNote", "Next round starting…", 24, new Vector2(0f, -20f), new Vector2(400f, 34f), Color.white, false);
         roundEnd.SetActive(false);
