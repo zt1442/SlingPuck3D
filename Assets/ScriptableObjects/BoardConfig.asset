@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f35e91850f3434a7ca4666a1888d85b4, type: 3}
+  m_Name: BoardConfig
+  m_EditorClassIdentifier: 
+  boardLength: 7.2
+  boardWidth: 4.25
+  frameHeight: 0.55
+  frameThickness: 0.32
+  dividerHeight: 0.55
+  gateWidth: 1.15
+  puckRadius: 0.375
+  puckHeight: 0.28
+  pucksPerSide: 5
+  maxPullDistance: 1.6
+  minPullToFire: 0.18
+  minShotSpeed: 2.5
+  maxShotSpeed: 13
+  roundDuration: 120
+  overtimeDuration: 60
+  roundsToWinMatch: 2
+  countdownSeconds: 3
+  roundEndDelay: 2.5
+  cameraPosition: {x: -3.93, y: 10.81, z: 0}
+  cameraLookTarget: {x: 0, y: 0, z: 0}
+  cameraFieldOfView: 50

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ccfffcdd6873ccbd9829a598fe38b81, type: 3}
+  m_Name: PuckConfig
+  m_EditorClassIdentifier: 
+  mass: 0.6
+  drag: 0.35
+  angularDrag: 2
+  bounciness: 0.45
+  friction: 0.05
+  restVelocity: 0.15
+  impactSoundThreshold: 1.2
