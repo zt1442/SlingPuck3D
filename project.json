@@ -1,0 +1,26 @@
+{
+  "name": "Sling Puck 3D",
+  "platform": "unity",
+  "phase": "implementation",
+  "fidelity": "faithful",
+  "approvals": {
+    "design": {
+      "reviewer": "Harry",
+      "note": "Approved GDD + TDD + polish plan (visual tail, gameplay fixes, full QA, browser playtest, rebuild/link, GitHub push, release approval) on 2026-12-10 16:34 PKT",
+      "at": "2026-12-10T11:34:27.289206+00:00"
+    },
+    "implementation": null,
+    "release": null
+  },
+  "artifacts": {
+    "gdd": "docs/GDD.md",
+    "tdd": "docs/TDD.md",
+    "reference": "docs/REFERENCE_ANALYSIS.md",
+    "assets": "docs/ASSET_INVENTORY.md",
+    "qa": "docs/QA_REPORT.md",
+    "research": "docs/RESEARCH_REPORT.md",
+    "motion": "docs/MOTION_VFX_SPEC.md",
+    "fidelity_comparison": "docs/FIDELITY_COMPARISON.md",
+    "architecture_audit": "docs/ARCHITECTURE_AUDIT.md"
+  }
+}

@@ -90,6 +90,15 @@ public static class SceneBuilder
         _boardCfg = CreateOrLoad<BoardConfig>("Assets/ScriptableObjects/BoardConfig.asset");
         _puckCfg = CreateOrLoad<PuckConfig>("Assets/ScriptableObjects/PuckConfig.asset");
 
+        // Portrait camera (production polish 2026-12-09): closer + wider
+        // FOV than the v2 values — the board fills ~75% of the height
+        // (was ~72.5%) with balanced margins to the RoundPill / power bar.
+        // The far-rail width at the 0.45 aspect caps any further zoom.
+        _boardCfg.cameraPosition = new Vector3(-3.6f, 10.0f, 0f);
+        _boardCfg.cameraLookTarget = Vector3.zero;
+        _boardCfg.cameraFieldOfView = 52f;
+        EditorUtility.SetDirty(_boardCfg);
+
         SetAI(CreateOrLoad<AIDifficulty>("Assets/ScriptableObjects/AI_Easy.asset"), "Easy", 1.8f, 12f, 0.20f, 2.0f);
         SetAI(CreateOrLoad<AIDifficulty>("Assets/ScriptableObjects/AI_Normal.asset"), "Normal", 1.2f, 6f, 0.12f, 1.5f);
         SetAI(CreateOrLoad<AIDifficulty>("Assets/ScriptableObjects/AI_Hard.asset"), "Hard", 0.7f, 2.5f, 0.05f, 1.0f);
@@ -177,13 +186,24 @@ public static class SceneBuilder
     {
         var boardTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/board_top.png");
         var frameTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/frame_wood.png");
+        var puckBlackTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/puck_top_black.png");
+        var puckWhiteTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/puck_top_white.png");
+        // Production polish 2026-12-09: richer wood (textures regenerated
+        // with deeper grain), matte varnish (smoothness 0.3–0.35, never
+        // glossy), pucks with a radial rim texture so the top face reads
+        // at a glance, brighter steel posts, and a GroundDark that reads
+        // as dark wood instead of a black void (colour lightened + the
+        // frame texture tiled 8x8 so the grain is actually visible across
+        // the 60-unit table plane).
         _boardTopMat = UrpLit("BoardTop", "Assets/Materials/BoardTop.mat", Color.white, 0.3f, 0f, boardTex);
-        _frameMat = UrpLit("FrameWood", "Assets/Materials/FrameWood.mat", Color.white, 0.45f, 0f, frameTex);
-        _dividerMat = UrpLit("DividerWood", "Assets/Materials/DividerWood.mat", new Color(0.72f, 0.55f, 0.35f), 0.45f, 0f, frameTex);
-        _puckBlackMat = UrpLit("PuckBlack", "Assets/Materials/PuckBlack.mat", new Color(0.07f, 0.07f, 0.08f), 0.3f, 0.1f);
-        _puckWhiteMat = UrpLit("PuckWhite", "Assets/Materials/PuckWhite.mat", new Color(0.94f, 0.93f, 0.90f), 0.3f, 0.1f);
-        _postMat = UrpLit("PostMetal", "Assets/Materials/PostMetal.mat", new Color(0.55f, 0.55f, 0.58f), 0.35f, 0.9f);
-        _groundMat = UrpLit("GroundDark", "Assets/Materials/GroundDark.mat", new Color(0.16f, 0.11f, 0.07f), 0.7f, 0f, frameTex);
+        _frameMat = UrpLit("FrameWood", "Assets/Materials/FrameWood.mat", Color.white, 0.35f, 0f, frameTex);
+        _dividerMat = UrpLit("DividerWood", "Assets/Materials/DividerWood.mat", new Color(0.72f, 0.55f, 0.35f), 0.35f, 0f, frameTex);
+        _puckBlackMat = UrpLit("PuckBlack", "Assets/Materials/PuckBlack.mat", Color.white, 0.3f, 0.1f, puckBlackTex);
+        _puckWhiteMat = UrpLit("PuckWhite", "Assets/Materials/PuckWhite.mat", Color.white, 0.3f, 0.1f, puckWhiteTex);
+        _postMat = UrpLit("PostMetal", "Assets/Materials/PostMetal.mat", new Color(0.65f, 0.66f, 0.70f), 0.45f, 0.85f);
+        _groundMat = UrpLit("GroundDark", "Assets/Materials/GroundDark.mat", new Color(0.30f, 0.20f, 0.12f), 0.4f, 0f, frameTex);
+        _groundMat.SetTextureScale("_BaseMap", new Vector2(8f, 8f));
+        EditorUtility.SetDirty(_groundMat);
 
         _trailMat = SpriteMat("Trail", "Assets/Materials/Trail.mat", Color.white);
         _aimMat = SpriteMat("AimGuide", "Assets/Materials/AimGuide.mat", Color.white);
@@ -259,10 +279,13 @@ public static class SceneBuilder
         var go = new GameObject("ElasticBand");
         var line = go.AddComponent<LineRenderer>();
         line.material = _bandMat;
-        line.startWidth = 0.07f;
-        line.endWidth = 0.07f;
-        line.startColor = new Color(0.55f, 0.08f, 0.08f);
-        line.endColor = new Color(0.55f, 0.08f, 0.08f);
+        // Production polish: thicker (0.07 -> 0.11) + slightly brighter
+        // red — the v2 band read as a hairline, nearly invisible at the
+        // far (P2) end against the top rail shadow.
+        line.startWidth = 0.11f;
+        line.endWidth = 0.11f;
+        line.startColor = new Color(0.65f, 0.10f, 0.10f);
+        line.endColor = new Color(0.65f, 0.10f, 0.10f);
         line.useWorldSpace = true;
         line.positionCount = 3;
         go.AddComponent<SlingPuck.ElasticBand>();
@@ -466,13 +489,16 @@ public static class SceneBuilder
         cam.gameObject.AddComponent<SlingPuck.CameraRig>();
 
         var light = Object.FindFirstObjectByType<Light>();
-        light.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-        light.color = new Color(1f, 0.95f, 0.85f);
-        light.intensity = 1.25f;
+        // Production polish 2026-12-09: warmer + slightly dimmer direct
+        // light (the v2 far end read washed out), stronger shadows so the
+        // pucks keep readable contact shadows, warmer ambient to match.
+        light.transform.rotation = Quaternion.Euler(55f, -25f, 0f);
+        light.color = new Color(1f, 0.92f, 0.80f);
+        light.intensity = 1.15f;
         light.shadows = LightShadows.Soft;
-        light.shadowStrength = 0.7f;
+        light.shadowStrength = 0.8f;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.5f, 0.46f, 0.4f);
+        RenderSettings.ambientLight = new Color(0.45f, 0.42f, 0.38f);
 
         // Ground / table (dark wood, large enough to fill the tall frame).
         var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -628,6 +654,36 @@ public static class SceneBuilder
         return line;
     }
 
+    /// <summary>Production polish: import a generated texture as a Sprite
+    /// (single, optional 9-slice border), like WhiteSprite() does for the
+    /// power bar. Used for the rounded button sprite, the circle sprite and
+    /// the menu puck discs.</summary>
+    static Sprite EnsureSprite(string path, int border = 0)
+    {
+        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (tex == null) { Debug.LogError("SlingPuck: sprite texture missing at " + path); return null; }
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer != null)
+        {
+            var wantBorder = new Vector4(border, border, border, border);
+            if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single
+                || (border > 0 && importer.spriteBorder != wantBorder))
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                if (border > 0) importer.spriteBorder = wantBorder;
+                importer.SaveAndReimport();
+            }
+        }
+        var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        if (sprite == null) Debug.LogError("SlingPuck: " + path + " did not import as a Sprite.");
+        return sprite;
+    }
+
+    static Sprite RoundedSprite() => EnsureSprite("Assets/Textures/button_rounded.png", 26);
+    static Sprite CircleSprite() => EnsureSprite("Assets/Textures/circle.png");
+    static Sprite PuckDiscSprite(bool black) => EnsureSprite(black ? "Assets/Textures/puck_black.png" : "Assets/Textures/puck_white.png");
+
     // ------------------------------------------------------------------
     // UI (uGUI, built from code)
     // ------------------------------------------------------------------
@@ -656,24 +712,40 @@ public static class SceneBuilder
         // ---- Menu ---- (fully opaque dark panel: the v1 defect was menu
         // buttons overlapping the busy board behind them — even 0.94 alpha
         // lets bright pucks ghost through, so the board must not show at all).
+        // Production polish 2026-12-09: the v2 menu was bare — ~25% empty
+        // dark space at the top, ~20% at the bottom, flat square buttons,
+        // no game art. Now a puck motif (two shaded discs joined by a red
+        // band, echoing the elastic) crowns the title, the content is
+        // spread to fill the frame, and a row of five mini pucks anchors
+        // the bottom. Buttons are rounded with a drop shadow (MakeButton)
+        // and the selected mode / difficulty is gold + black text
+        // (UIManager.SetButtonSelected).
         var menu = Panel(canvasGo, "MenuPanel", new Color(0.07f, 0.08f, 0.12f, 1f));
-        MakeText(menu, "Title", "SLING PUCK 3D", 76, new Vector2(0f, 510.0f), new Vector2(980f, 100.0f), Gold, true);
-        MakeText(menu, "Subtitle", "Fast Sling Puck  •  First to clear your half wins the round", 26, new Vector2(0f, 415.0f), new Vector2(1000f, 40.0f), Color.white, false);
-        MakeText(menu, "ModeLabel", "MODE", 24, new Vector2(0f, 300.0f), new Vector2(300f, 32.0f), Color.white, true);
-        ui.vsAiButton = MakeButton(menu, "VsAIButton", "VS AI", 28, new Vector2(-215f, 200.0f), new Vector2(400f, 96.0f), ButtonDark);
-        ui.twoPlayerButton = MakeButton(menu, "TwoPlayerButton", "2 PLAYERS", 28, new Vector2(215f, 200.0f), new Vector2(400f, 96.0f), ButtonDark);
-        MakeText(menu, "DiffLabel", "DIFFICULTY  (VS AI)", 24, new Vector2(0f, 60.0f), new Vector2(400f, 32.0f), Color.white, true);
-        ui.easyButton = MakeButton(menu, "EasyButton", "EASY", 24, new Vector2(-310f, -40.0f), new Vector2(280f, 88.0f), ButtonDark);
-        ui.normalButton = MakeButton(menu, "NormalButton", "NORMAL", 24, new Vector2(0f, -40.0f), new Vector2(280f, 88.0f), ButtonDark);
-        ui.hardButton = MakeButton(menu, "HardButton", "HARD", 24, new Vector2(310f, -40.0f), new Vector2(280f, 88.0f), ButtonDark);
-        ui.startButton = MakeButton(menu, "StartButton", "▶  START GAME", 32, new Vector2(0f, -190.0f), new Vector2(440f, 110.0f), Gold);
-        ui.howToButton = MakeButton(menu, "HowToButton", "HOW TO PLAY", 24, new Vector2(0f, -350.0f), new Vector2(340f, 88.0f), ButtonDark);
-        MakeText(menu, "BestOf", "Best of 3 rounds  •  2:00 per round, then sudden-death overtime", 20, new Vector2(0f, -460.0f), new Vector2(980f, 30.0f), new Color(0.8f, 0.8f, 0.8f), false);
+        MakeImage(menu, "MotifPuckBlack", PuckDiscSprite(true), new Vector2(-130f, 690f), new Vector2(140f, 140f));
+        MakeImage(menu, "MotifPuckWhite", PuckDiscSprite(false), new Vector2(130f, 690f), new Vector2(140f, 140f));
+        MakeImage(menu, "MotifBand", null, new Vector2(0f, 690f), new Vector2(130f, 12f), new Color(0.65f, 0.10f, 0.10f));
+        MakeText(menu, "Title", "SLING PUCK 3D", 76, new Vector2(0f, 540.0f), new Vector2(980f, 100.0f), Gold, true);
+        MakeText(menu, "Subtitle", "Fast Sling Puck  •  First to clear your half wins the round", 26, new Vector2(0f, 450.0f), new Vector2(1000f, 40.0f), Color.white, false);
+        MakeText(menu, "ModeLabel", "MODE", 24, new Vector2(0f, 330.0f), new Vector2(300f, 32.0f), Color.white, true);
+        ui.vsAiButton = MakeButton(menu, "VsAIButton", "VS AI", 28, new Vector2(-215f, 240.0f), new Vector2(400f, 96.0f), ButtonDark);
+        ui.twoPlayerButton = MakeButton(menu, "TwoPlayerButton", "2 PLAYERS", 28, new Vector2(215f, 240.0f), new Vector2(400f, 96.0f), ButtonDark);
+        MakeText(menu, "DiffLabel", "DIFFICULTY  (VS AI)", 24, new Vector2(0f, 100.0f), new Vector2(400f, 32.0f), Color.white, true);
+        ui.easyButton = MakeButton(menu, "EasyButton", "EASY", 24, new Vector2(-310f, 10.0f), new Vector2(280f, 88.0f), ButtonDark);
+        ui.normalButton = MakeButton(menu, "NormalButton", "NORMAL", 24, new Vector2(0f, 10.0f), new Vector2(280f, 88.0f), ButtonDark);
+        ui.hardButton = MakeButton(menu, "HardButton", "HARD", 24, new Vector2(310f, 10.0f), new Vector2(280f, 88.0f), ButtonDark);
+        ui.startButton = MakeButton(menu, "StartButton", "▶  START GAME", 32, new Vector2(0f, -140.0f), new Vector2(440f, 110.0f), Gold);
+        ui.howToButton = MakeButton(menu, "HowToButton", "HOW TO PLAY", 24, new Vector2(0f, -300.0f), new Vector2(340f, 88.0f), ButtonDark);
+        MakeText(menu, "BestOf", "Best of 3 rounds  •  2:00 per round, then sudden-death overtime", 20, new Vector2(0f, -410.0f), new Vector2(980f, 30.0f), new Color(0.8f, 0.8f, 0.8f), false);
+        for (int i = 0; i < 5; i++)
+            MakeImage(menu, "PuckRow" + i, PuckDiscSprite(i % 2 == 0), new Vector2(-240f + i * 120f, -700f), new Vector2(64f, 64f));
 
-        // How-to overlay (child of menu, hidden by default).
+        // How-to overlay (child of menu, hidden by default). Production
+        // polish: the body text used to overflow its 940-wide box on both
+        // sides (horizontalOverflow = Overflow + MiddleCenter centres the
+        // over-wide lines past the screen edges) — wrap it instead.
         var howTo = Panel(menu, "HowToPanel", new Color(0.05f, 0.05f, 0.08f, 1f));
         MakeText(howTo, "HowToTitle", "HOW TO PLAY", 44, new Vector2(0f, 640f), new Vector2(600f, 60f), Gold, true);
-        MakeText(howTo, "HowToBody",
+        var howToBody = MakeText(howTo, "HowToBody",
             "•  Drag a resting puck on YOUR half back toward your elastic band, then release to fire.\n" +
             "•  Pull further for more power. Pull diagonally to aim. A tiny pull cancels the shot.\n" +
             "•  Pucks bounce off the rails, the divider and each other. Bank shots work!\n" +
@@ -683,6 +755,7 @@ public static class SceneBuilder
             "•  In 2-player mode P1 plays the bottom half and P2 the top half,\n" +
             "    each dragging pucks on their own side.",
             26, new Vector2(0f, 180f), new Vector2(940f, 620f), Color.white, false);
+        howToBody.horizontalOverflow = HorizontalWrapMode.Wrap;
         ui.howToCloseButton = MakeButton(howTo, "HowToCloseButton", "GOT IT", 26, new Vector2(0f, -620f), new Vector2(280f, 88f), Gold);
         howTo.SetActive(false);
         ui.howToPanel = howTo;
@@ -697,16 +770,20 @@ public static class SceneBuilder
         MakeText(topBar, "P1Label", "P1", 34, new Vector2(-490f, 45f), new Vector2(80f, 50f), Gold, true);
         MakeText(topBar, "P2Label", "P2", 34, new Vector2(490f, 45f), new Vector2(80f, 50f), Gold, true);
         ui.timerText = MakeText(topBar, "TimerText", "2:00", 38, new Vector2(0f, 45f), new Vector2(200f, 50f), Color.white, true);
-        ui.p1PucksText = MakeText(topBar, "P1Pucks", "Pucks: 5", 26, new Vector2(-330f, -45f), new Vector2(260f, 44f), Color.white, true);
+        ui.p1PucksText = MakeText(topBar, "P1Pucks", "Pucks: 5", 30, new Vector2(-330f, -45f), new Vector2(260f, 48f), Color.white, true);
         ui.scoreText = MakeText(topBar, "ScoreText", "0  -  0", 36, new Vector2(0f, -45f), new Vector2(200f, 48f), Gold, true);
-        ui.p2PucksText = MakeText(topBar, "P2Pucks", "Pucks: 5", 26, new Vector2(330f, -45f), new Vector2(260f, 44f), Color.white, true);
+        ui.p2PucksText = MakeText(topBar, "P2Pucks", "Pucks: 5", 30, new Vector2(330f, -45f), new Vector2(260f, 48f), Color.white, true);
         var roundPill = Panel(hud, "RoundPill", new Color(0f, 0f, 0f, 0.55f));
         Rect(roundPill, new Vector2(0f, 735f), new Vector2(220f, 48f));
+        SetRoundedPanel(roundPill);
         ui.roundText = MakeText(roundPill, "RoundText", "Round 1", 22, new Vector2(0f, 0f), new Vector2(200f, 32f), Color.white, false);
-        ui.pauseButton = MakeButton(hud, "PauseButton", "II", 30, new Vector2(470f, -860f), new Vector2(84f, 84f), ButtonDark);
+        // Production polish: a clear circular pause button (was a small
+        // dark square) and larger "Pucks: N" labels (26 -> 30).
+        ui.pauseButton = MakeButton(hud, "PauseButton", "II", 30, new Vector2(470f, -860f), new Vector2(88f, 88f), ButtonDark, CircleSprite(), Image.Type.Simple);
         // Power bar (bottom centre, above the bottom band).
         var powerBg = Panel(hud, "PowerBg", new Color(0f, 0f, 0f, 0.6f));
         Rect(powerBg, new Vector2(0f, -835f), new Vector2(620f, 36f));
+        SetRoundedPanel(powerBg);
         var fillGo = new GameObject("PowerFill", typeof(RectTransform));
         fillGo.transform.SetParent(powerBg.transform, false);
         var fill = fillGo.AddComponent<Image>();
@@ -730,8 +807,10 @@ public static class SceneBuilder
         hud.SetActive(false);
         ui.hudPanel = hud;
 
-        // ---- Pause ---- (opaque dim, like the menu — never over the board)
-        var pause = Panel(canvasGo, "PausePanel", new Color(0.07f, 0.08f, 0.12f, 1f));
+        // ---- Pause ---- (production polish: semi-transparent, like the
+        // round-end panel — the v2 opaque black hid the board entirely;
+        // now the dimmed board shows through behind the buttons)
+        var pause = Panel(canvasGo, "PausePanel", new Color(0.07f, 0.08f, 0.12f, 0.55f));
         MakeText(pause, "PauseTitle", "PAUSED", 56, new Vector2(0f, 300f), new Vector2(400f, 70f), Gold, true);
         ui.resumeButton = MakeButton(pause, "ResumeButton", "RESUME", 26, new Vector2(0f, 120f), new Vector2(360f, 96f), Gold);
         ui.restartButton = MakeButton(pause, "RestartButton", "RESTART MATCH", 26, new Vector2(0f, 0f), new Vector2(360f, 96f), ButtonDark);
@@ -746,16 +825,23 @@ public static class SceneBuilder
         // Phase 5 polish: dimmed backdrop (alpha 0.55, was opaque 1.0) so
         // the board shows through behind the win text, plus a centred
         // banner pill behind the text so it stays readable over the board.
+        // Production polish 2026-12-09: the 960-wide pill spanned
+        // edge-to-edge and sat over the divider, and the "Next round
+        // starting…" note overlapped the board's SLING PUCK plaque. The
+        // pill is now 760 wide and shifted up (y=+180, texts at +230/+130)
+        // so its bottom edge (+80) clears the divider and the plaque.
         var roundEnd = Panel(canvasGo, "RoundEndPanel", new Color(0.07f, 0.08f, 0.12f, 0.55f));
         var roundEndBanner = Panel(roundEnd, "RoundEndBanner", new Color(0.05f, 0.06f, 0.10f, 0.80f));
-        Rect(roundEndBanner, new Vector2(0f, 30f), new Vector2(960f, 200f));
-        ui.roundEndText = MakeText(roundEnd, "RoundEndText", "Player 1 wins the round!", 44, new Vector2(0f, 80f), new Vector2(900f, 60f), Gold, true);
-        MakeText(roundEnd, "RoundEndNote", "Next round starting…", 24, new Vector2(0f, -20f), new Vector2(400f, 34f), Color.white, false);
+        Rect(roundEndBanner, new Vector2(0f, 180f), new Vector2(760f, 200f));
+        SetRoundedPanel(roundEndBanner);
+        ui.roundEndText = MakeText(roundEnd, "RoundEndText", "Player 1 wins the round!", 44, new Vector2(0f, 230f), new Vector2(900f, 60f), Gold, true);
+        MakeText(roundEnd, "RoundEndNote", "Next round starting…", 24, new Vector2(0f, 130f), new Vector2(400f, 34f), Color.white, false);
         roundEnd.SetActive(false);
         ui.roundEndPanel = roundEnd;
 
-        // ---- Match end ----
-        var matchEnd = Panel(canvasGo, "MatchEndPanel", new Color(0.07f, 0.08f, 0.12f, 1f));
+        // ---- Match end ---- (production polish: semi-transparent like the
+        // round-end panel, so the board + confetti show through)
+        var matchEnd = Panel(canvasGo, "MatchEndPanel", new Color(0.07f, 0.08f, 0.12f, 0.55f));
         ui.matchEndText = MakeText(matchEnd, "MatchEndText", "Player 1 wins the match!", 44, new Vector2(0f, 140f), new Vector2(900f, 60f), Gold, true);
         ui.playAgainButton = MakeButton(matchEnd, "PlayAgainButton", "PLAY AGAIN", 26, new Vector2(0f, -40f), new Vector2(360f, 96f), Gold);
         ui.menuButton = MakeButton(matchEnd, "MenuButton", "MAIN MENU", 26, new Vector2(0f, -160f), new Vector2(360f, 96f), ButtonDark);
@@ -824,13 +910,21 @@ public static class SceneBuilder
         return t;
     }
 
-    static Button MakeButton(GameObject parent, string name, string label, int fontSize, Vector2 pos, Vector2 size, Color bg)
+    static Button MakeButton(GameObject parent, string name, string label, int fontSize, Vector2 pos, Vector2 size, Color bg,
+        Sprite sprite = null, Image.Type spriteType = Image.Type.Sliced, bool shadow = true)
     {
         var go = new GameObject(name, typeof(RectTransform));
         go.transform.SetParent(parent.transform, false);
         Rect(go, pos, size);
         var img = go.AddComponent<Image>();
         img.color = bg;
+        // Production polish: rounded 9-sliced sprite (button_rounded.png)
+        // instead of a flat square, plus a dark shadow sibling behind the
+        // button for depth. The pause button passes the circle sprite
+        // (Simple type) instead.
+        if (sprite == null) sprite = RoundedSprite();
+        img.sprite = sprite;
+        img.type = spriteType;
         var btn = go.AddComponent<Button>();
         var colors = btn.colors;
         colors.highlightedColor = new Color(1f, 1f, 1f, 0.9f);
@@ -846,7 +940,55 @@ public static class SceneBuilder
         t.color = bg == Gold ? Color.black : Color.white;
         t.fontStyle = FontStyle.Bold;
         t.alignment = TextAnchor.MiddleCenter;
+        if (shadow) AddButtonShadow(parent, go, sprite, spriteType);
         return btn;
+    }
+
+    /// <summary>Drop shadow for a button: a slightly larger, dark copy of
+    /// the button's sprite, offset 5 units down, inserted as the previous
+    /// sibling so it renders behind the button. Never takes input.</summary>
+    static void AddButtonShadow(GameObject parent, GameObject buttonGo, Sprite sprite, Image.Type type)
+    {
+        var rt = buttonGo.GetComponent<RectTransform>();
+        var sh = new GameObject(buttonGo.name + "Shadow", typeof(RectTransform));
+        sh.transform.SetParent(parent.transform, false);
+        var srt = sh.GetComponent<RectTransform>();
+        srt.anchorMin = rt.anchorMin;
+        srt.anchorMax = rt.anchorMax;
+        srt.anchoredPosition = rt.anchoredPosition + new Vector2(0f, -5f);
+        srt.sizeDelta = rt.sizeDelta + new Vector2(10f, 10f);
+        var img = sh.AddComponent<Image>();
+        img.sprite = sprite;
+        img.type = type;
+        img.color = new Color(0f, 0f, 0f, 0.35f);
+        img.raycastTarget = false;
+        sh.transform.SetSiblingIndex(buttonGo.transform.GetSiblingIndex());
+    }
+
+    /// <summary>Rounded corners for a small pill panel (RoundPill, PowerBg,
+    /// RoundEndBanner): the same 9-sliced sprite as the buttons.</summary>
+    static void SetRoundedPanel(GameObject panel)
+    {
+        var img = panel.GetComponent<Image>();
+        if (img == null) return;
+        var sprite = RoundedSprite();
+        if (sprite == null) return;
+        img.sprite = sprite;
+        img.type = Image.Type.Sliced;
+    }
+
+    /// <summary>Non-interactive image (menu puck motif, bottom puck row,
+    /// the red band between the motif discs).</summary>
+    static GameObject MakeImage(GameObject parent, string name, Sprite sprite, Vector2 pos, Vector2 size, Color color = default)
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent.transform, false);
+        Rect(go, pos, size);
+        var img = go.AddComponent<Image>();
+        img.sprite = sprite;
+        img.color = color == default ? Color.white : color;
+        img.raycastTarget = false;
+        return go;
     }
 
     // ------------------------------------------------------------------

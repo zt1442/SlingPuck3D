@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AI_Easy
   m_EditorClassIdentifier: 
   displayName: Easy
-  reactionTime: 2.2
-  aimErrorDegrees: 15
-  powerError: 0.25
-  firstShotDelay: 2
+  reactionTime: 3
+  aimErrorDegrees: 22
+  powerError: 0.35
+  firstShotDelay: 2.5

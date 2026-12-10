@@ -16,6 +16,8 @@ namespace SlingPuck
         public int LastShotBy { get; private set; } = -1;
         public Vector3 Velocity => _rb != null ? _rb.linearVelocity : Vector3.zero;
         public bool IsResting => _rb != null && _rb.linearVelocity.magnitude < GameManager.Instance.puckConfig.restVelocity;
+        /// <summary>True while the player is dragging this puck (kinematic hold).</summary>
+        public bool IsHeld => _kinematicHeld;
         public bool IsOffBoard
         {
             get
@@ -171,6 +173,22 @@ namespace SlingPuck
             }
             _prevX = x;
             if (_trail != null) _trail.emitting = _rb.linearVelocity.magnitude > 1.5f;
+
+            // Puck-pop cap (polish, 2026-12-10): in hard pile-ups the solver
+            // ejects an overlapping puck upward to y≈1.40. Real pucks slide
+            // flat and cannot fly; cap the rise to just over one puck
+            // thickness above rest so overlaps can still separate (the solver
+            // needs the Y axis for flat boxes) and then settle. Anything that
+            // still rests high is handled by GameManager's stacked-snap.
+            float maxY = GameManager.Instance.board.PuckRestY() + 0.30f;
+            if (transform.position.y > maxY)
+            {
+                var p = transform.position;
+                p.y = maxY;
+                transform.position = p;
+                var v = _rb.linearVelocity;
+                if (v.y > 0f) { v.y = 0f; _rb.linearVelocity = v; }
+            }
         }
 
         void OnCollisionEnter(Collision collision)

@@ -274,3 +274,53 @@ from here.
   plain Editor binary (chown EPERM on workspace). /tmp is 512 MB — never use it.
 - Machine wipes remove Unity sign-in/license; verify auth + license before Editor work.
 - Memory is tight (~8 GB) — one Editor job at a time.
+
+---
+
+# Production polish (2026-12-09 23:09 PKT) — Harry: "Full polished the game A to Z for production ready improve board and other related"
+
+Goal goal_33aaa017f9ca reopened for this phase. License active (Daily TelPak, fresh
+session, restored 23:09 PKT after the ~22:49 wipe). 5-min screenshot watch re-added.
+
+## Phase A — Audit (coordinator, own eyes, from qa_menu/qa_midgame/qa_roundwin/qa_res_1440x3200 + pause.png)
+1. Board too small in tall frames: 1440x3200 has ~450px dead dark gap above the board and ~350px below it before the POWER bar; 1080x1920 has ~250px above / ~120px below. Board must fill the vertical space.
+2. Centre logo COVERED: "moopok" red wordmark is bisected by the centre divider (reads "oopok"); the red circle is cut by the divider. Root cause: the logo is baked into the centre of board_top.png (2048x1208, logo layer pasted at texture centre) and the 3D divider crosses world X=0 = texture centre. Fix: regenerate the texture with the logo moved fully into one half (or split marks per half), clear of the divider; verify with a screenshot.
+3. Wood flat/pale: board_top.png grain is subtle and washed out; frame wood plain. Needs richer varnish depth (matte-friendly, smoothness ~0.3, not glossy).
+4. Pucks are featureless flat discs: black pucks near-pure-black with no edge definition; white pucks flat cream. Needs a subtle rim/bevel highlight so they read at a glance.
+5. Bands are thin flat red lines; anchors plain grey cylinders. Thicken bands slightly, make anchors read as metal.
+6. Gate posts grey cylinders; gate edges could be crisper.
+7. Background is a flat near-black void; the Ground dark-wood table is barely visible. Needs richer dark wood + visible grain + soft vignette.
+8. Lighting flat: soft blob shadows under pucks; far end of board washed out. Warmer directional light + stronger contact shadows.
+9. Menu bare: ~25% empty dark space top, ~20% bottom, flat square buttons, no game art, selected mode/difficulty not visually distinguishable. Needs a board/promo visual or puck motif, tighter composition, rounded buttons with depth, clear selected state.
+10. Pause screen same flatness + opaque black background (board invisible behind). Make it semi-transparent with the board visible.
+11. Round-win banner good (pill + dimmed board) but sits over the divider and its "Next round starting…" text overlaps the "SLING PUCK" plaque; banner spans edge-to-edge. Minor: inset/shift so it never covers the plaque.
+12. HUD clean. Minor: "Pucks: N" labels small vs score; pause button is a small dark square — clearer circular button.
+13. Camera: position (-3.93, 10.81, 0), FOV 50 (BoardConfig data). Framing tune must fill 1440x3200 without cropping the board at 720x1280 — verify at all 4 resolutions.
+14. Known gameplay items (for the gameplay agent): hard pile-ups pop a puck to y≈1.40 before the snap; Easy AI balance unconfirmed vs a real human.
+
+## STATUS 23:36 PKT — STOPPED on a machine wipe (coordinator, verified)
+- Visual agent (Phases B/C/F) DONE except a 2-step tail. Machine wiped ~23:35 PKT (new ID dd1cadd2…, up 4 min at 23:36); auth survived (fresh session) but Unity Personal license INACTIVE. Visual agent stopped per rules; no login flow started.
+- Visual work VERIFIED on disk by the coordinator: VisualPolish.cs + PolishCapture.cs exist; polish_menu/howto/pause/roundwin + 4-resolution shots exist; git working tree holds the changes uncommitted (HEAD still 7b9bb1b). SceneValidator was PASS 163/163 after the first apply; compile 0 errors.
+- Visual results (coordinator inspected polish_menu.png + polish_res_1440x3200.png itself): logo fixed (0 red pixels in divider band; "moopok" readable in both halves, divider clear); board 72.5%→75.5% of frame height (~76% is the geometric max from the P1-end camera — remaining gaps are HUD zone + aspect geometry); wood deeper, table now reads as dark wood with grain; pucks rimmed and readable; bands thicker/brighter; posts brighter steel; light warmer with stronger contact shadows; menu rounded buttons with clear gold selected state + puck motif + bottom row; pause/match-end panels 0.55 alpha; round-win banner narrowed to 760 and shifted up, clear of divider/plaque; "Pucks: N" 30pt; circular pause button.
+- KNOWN UNFINISHED (visual): (1) how-to body text wrap fix + (2) menu motif forced behind the how-to panel + (3) motif highlight softened (reads a bit like eyeballs) — all CODED in VisualPolish.cs/SceneBuilder.cs/generate_textures.py but NOT yet applied to the live scene; (4) NO match-end screenshot yet. Resume after license reactivation with exactly:
+  1. `./run-unity.sh -batchmode -executeMethod VisualPolish.Apply -quit -logFile Logs/polish_apply2.log`
+  2. `./run-unity.sh -batchmode -executeMethod PolishCapture.Run -logFile Logs/polish_capture2.log`
+  (run from ~/workspace/unity-games/SlingPuck3D; run-editor.sh via the launcher wrapper — see run-unity.sh.)
+- FLAGGED for the gameplay agent (not visual scope): round-win confetti / gate bursts are huge soft yellow blobs covering half the board in the 1440 capture — burst size/alpha needs tuning. Puck-pop fix + Easy AI balance + audio balance still untouched.
+- STILL TO DO after the visual tail: gameplay agent (Phase D+E), full QA re-run (Phase G), browser playtest attempt + WebGL rebuild + ZIP/link + git push (Phases H+I). NO new build, link, or QA results exist yet for this polish phase.
+
+
+## STATUS 2026-12-10 ~17:35 PKT — PRODUCTION POLISH COMPLETE (coordinator, verified)
+
+License reactivated 2026-12-10 ~16:37 PKT (Daily TelPak, fresh sign-in approved by Harry; Unity Personal + Asset Store Assigned). Design approval given by Harry 2026-12-10 16:34 PKT (recorded in project.json, phase implementation). Polish coordinator ran the full plan under AI Game Development Skills v2.0.
+
+DONE, in order:
+1. Visual tail — `./run-unity.sh -batchmode -executeMethod VisualPolish.Apply -quit -logFile Logs/polish_apply2.log` exit 0; `PolishCapture.Run` (Logs/polish_capture2.log) exit 0, incl. first-ever polish_matchend.png. Verified by inspection: how-to text wraps (all 6 bullets readable), motif behind the panel reading as pucks, menu gold selections clean, match-end "Player 1 wins the match!" 2–0 with PLAY AGAIN / MAIN MENU, board warm and even at 1440×3200, far end no longer pale.
+2. Gameplay — burst root cause found by diagnostic probe (Assets/Editor/BurstProbe.cs, kept in repo): runtime particle size tracks the Fx size argument 1:1 (prefab YAML base does NOT govern). Retune: Fx gate 1.4→0.5 (alpha 0.85), confetti 1.8→0.6 (spawn y 1.5→0.9, spread ±0.7/±1.0, alpha 0.85), dust 0.7→0.35; Burst.prefab count 26→12, speed 4→2.5, lifetime 0.55→0.45. Probe: gate cloud 3.26×4.25 (was 6.69×8.17), confetti 3.40×4.40 (was 7.26×8.74). Puck-pop ROOT FIX: Y ceiling in Puck.cs FixedUpdate (restY + 0.30, velocity zeroed on clamp) + GameManager overlap snap (< 0.71 apart → free spot on own half; held pucks skipped). Easy AI retuned (reaction 2.2→3.0, aim error 15→22°, power error 0.25→0.35, first-shot delay 2→2.5). Audio unchanged by design. SampleScene.unity removed; templateDefaultScene pointer cleared.
+3. Full QA re-run — SceneValidator PASS 163/163 (Logs/scene_validator_polish.log); harness PASS 162/162, 0 failures, 0 console errors (Logs/qa_harness.log, 2026-12-10 11:53). 0 puck-pop events; overlap snaps never fired (safety nets, untested in live play). Retuned Easy AI beat the harness bot 2–0 — bot is deliberately weak, so human balance stays UNVERIFIED.
+4. Browser playtest — FIRST REAL ONE, PASS. Firefox 162 under Xvfb (llvmpipe software WebGL2), served from this VM, driven by Selenium + geckodriver (scripts kept in ~/workspace/firefox/playtest/; Firefox + geckodriver installs kept in ~/workspace/firefox/ for reuse). Page loaded, menu rendered, START GAME click entered gameplay, drag shot crossed the gate (small burst visible, board readable), timer counted 2:00→1:45 in real time; 0 failed resources, no warning banner, no alert. FPS 8.8 menu / 9.8 game — SOFTWARE-rendered on a 1.5-shared-CPU VM, indicative only, NOT a device measurement. Console messages were not directly captured (Selenium+Firefox has no console-log API); absence of errors is inferred from visible behaviour. Evidence: Logs/playtest_browser.json, Screenshots/playtest_menu.png, playtest_game.png. Dead ends recorded: /opt/meta-chromium/chrome refuses without Hatch WebGL domain policy (exit 13); hatch-chromium-sandbox execlp fails; Playwright CDN unreachable; headless Firefox has no WebGL until run under Xvfb with webgl.force-enabled + webgl.disable-fail-if-major-performance-caveat + LIBGL_ALWAYS_SOFTWARE=1.
+5. Delivery — WebGL rebuild exit 0 (Logs/build_webgl_polish.log, 838.3s): 16,477,939 bytes, Brotli-verified (data UnityWebData1.0, wasm \0asm, framework valid JS). ZIP SlingPuck3D-WebGL-polish-final.zip (16,166,566 bytes) uploaded: https://muse.ai/files/1457883744083339/1217667931204353/nbukklhhr146d9sibxyi25h1/SlingPuck3D-WebGL-polish-final.zip — expires 2026-12-12 17:31 PKT. GitHub push (this commit) — repo https://github.com/zt1442/SlingPuck3D, no Library/Temp/Logs/Screenshots.
+
+GATES (docs/ updated): Visual Fidelity PASS, Authored Architecture PASS. Target-device frame-time profiling UNVERIFIED; Easy AI human balance UNVERIFIED; audio balance in a real browser UNVERIFIED.
+KNOWN-MINOR: small dark hatch where resting pucks touch (visible on white pucks in round-win/match-end shots) — rendering nit at contact, not interpenetration; harness overlap assertions pass 60/60.
+STILL NEEDS: Harry's RELEASE approval (coordinator does NOT record implementation/release approvals — parent takes them to Harry). Goal NOT marked complete by the coordinator.

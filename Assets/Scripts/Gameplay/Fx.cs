@@ -59,16 +59,22 @@ namespace SlingPuck
 
         void OnGateCrossed(Vector3 pos, PlayerSide entered)
         {
-            Burst(pos + Vector3.up * 0.2f, new Color(1f, 0.85f, 0.2f), 1.4f);
+            // Polish retune (2026-12-10, BurstProbe): the old size 1.4 with 26
+            // particles read as giant soft blobs covering the board (runtime
+            // particle size tracks this argument 1:1; cloud spanned ~7 units).
+            // Small, short, semi-transparent: a visible pop, not a fog bank.
+            Burst(pos + Vector3.up * 0.2f, new Color(1f, 0.85f, 0.2f, 0.85f), 0.5f);
         }
 
         void OnRoundWon(PlayerSide winner)
         {
             // Confetti rain over the winner's half (cosmetic scatter — UnityEngine.Random is allowed here).
+            // Retuned as above: smaller, lower (y 0.9, less perspective
+            // magnification near the camera), tighter spread, softer alpha.
             float x = winner == PlayerSide.Player1 ? -2f : 2f;
             for (int i = 0; i < 5; i++)
-                Burst(new Vector3(x + Random.Range(-1f, 1f), 1.5f, Random.Range(-1.5f, 1.5f)),
-                    i % 2 == 0 ? new Color(1f, 0.85f, 0.2f) : new Color(0.3f, 0.7f, 1f), 1.8f);
+                Burst(new Vector3(x + Random.Range(-0.7f, 0.7f), 0.9f, Random.Range(-1f, 1f)),
+                    i % 2 == 0 ? new Color(1f, 0.85f, 0.2f, 0.85f) : new Color(0.3f, 0.7f, 1f, 0.85f), 0.6f);
         }
 
         void OnMatchWon(PlayerSide winner) => OnRoundWon(winner);
@@ -81,7 +87,7 @@ namespace SlingPuck
             // keeps the pool (8 slots x ~1.35 s each) from exhausting.
             if (Time.time - _lastImpactBurstTime < 0.2f) return;
             _lastImpactBurstTime = Time.time;
-            Burst(pos + Vector3.up * 0.1f, new Color(0.9f, 0.85f, 0.75f), 0.7f);
+            Burst(pos + Vector3.up * 0.1f, new Color(0.9f, 0.85f, 0.75f, 0.7f), 0.35f);
         }
 
         void Burst(Vector3 pos, Color color, float size)

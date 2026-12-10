@@ -30,6 +30,6 @@ MonoBehaviour:
   roundsToWinMatch: 2
   countdownSeconds: 3
   roundEndDelay: 2.5
-  cameraPosition: {x: -3.93, y: 10.81, z: 0}
+  cameraPosition: {x: -3.6, y: 10, z: 0}
   cameraLookTarget: {x: 0, y: 0, z: 0}
-  cameraFieldOfView: 50
+  cameraFieldOfView: 52

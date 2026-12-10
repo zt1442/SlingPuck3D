@@ -1,0 +1,18 @@
+# Game Design Document — Sling Puck 3D
+
+Platform: Unity 6000.0.85f2 LTS, URP, WebGL (portrait 9:16 mobile)
+Reference(s) and access evidence: Harry's photo of the moopok "SLING PUCK" wooden board (`workspace/user/media_library/image/images__3.jpeg`, 2026-12-08); rules research from 6 public sources, 2026-12-08 (see docs/RESEARCH_REPORT.md). No gameplay video of the reference was supplied — motion timings are estimated from the physical rules, not frame-measured.
+Fidelity mode: faithful (board, proportions, rules, FAST format) with enhanced presentation (lighting, materials, HUD, VFX, game feel) as commissioned by Harry 2026-12-09 23:08 PKT ("Full polished the game A to Z for production ready").
+Observed / inferred / unknown mechanics: see docs/REFERENCE_ANALYSIS.md. Core rules OBSERVED from sources; AI difficulty balance vs a real human UNKNOWN (harness bot only); real-browser playtest UNKNOWN (never achieved).
+Core loop and rules: FAST simultaneous play, 5 pucks per side. Drag a resting puck back against your elastic band, release to sling it; clear all pucks from your half through the single centre gate to win the round. A puck knocked back into your half is yours again. Best-of-3 rounds; 2:00 timer; tied timer leads to 60s sudden-death overtime.
+Controls and game states: mouse/touch drag-back-and-release with aim arrow + power bar; very short pull cancels; only resting pucks grabbable. States: Menu, Countdown, Playing, RoundEnd, MatchEnd, Paused (GameManager state machine, one SetPhase path).
+Win/lose/retry and edge cases: round win on emptying own half; both-halves-empty goes to the shooter of the shot that emptied the second half (never a softlock); fly-off respawns on the shooter's side; pause mid-drag, timer-mid-flight, rematch and quit-to-menu all handled.
+Levels, solvability and progression: single board; progression is rounds/match score, not levels. No level solvability question. Difficulty: AI Easy/Normal/Hard (reaction time + aim/power error; Easy retuned to 2.2s / 15° / 0.25 error).
+Economy, boosters and save/load: none. Best score / unlocked state not applicable; volume + difficulty persist via PlayerPrefs.
+Screens and navigation: Menu (mode + difficulty select), How to Play, gameplay HUD (scores, timer, pucks left, power bar, pause), Pause overlay, Round Win banner, Match End panel. All pre-placed Canvas UI, edge-anchored for tall portrait aspects.
+Art, VFX, animation and audio: matte wood board/table, rimmed pucks, red elastic bands, steel posts; TrailRenderer puck trails, ParticleSystem gate bursts + round-win confetti, camera shake, squash/stretch; 13 SFX + music loop via AudioMixer (SlingPuckMixer), mute persisted. See docs/MOTION_VFX_SPEC.md.
+Accessibility/performance targets: portrait 720x1280 / 1080x1920 / 1170x2532 / 1440x3200; WebGL build ~16 MB; target-device frame times to be profiled in a real browser (UNVERIFIED — no live browser playtest yet).
+Approved deviations: (1) digital controls replace the hand (drag-back sling); (2) fly-off respawns instead of fetching; (3) HUD, timer, best-of-3, overtime, AI opponent — digital additions, approved in the v2 rebuild brief 2026-12-09. No rule deviations from the FAST format.
+Acceptance criteria: full QA matrix in docs/QA_REPORT.md; Visual Fidelity and Authored Architecture gates must independently PASS with evidence; owner release approval required.
+Open questions: (1) Easy AI balance vs a real human — needs a human playtest verdict; (2) live-browser FPS/memory — needs a real browser playtest; (3) burst/confetti final size — fix then re-compare.
+Owner approval: APPROVED by Harry, 2026-12-10 16:34 PKT — design gate recorded in project.json; phase moved to implementation.

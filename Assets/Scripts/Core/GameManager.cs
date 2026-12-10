@@ -166,6 +166,32 @@ namespace SlingPuck
                 Debug.Log("GameManager: puck " + puck.Id + " was resting stacked at y=" + puck.transform.position.y.ToString("F2") + " — moving it to a free spot on its half.");
                 puck.Respawn(free);
             }
+
+            // Interpenetrated pucks (polish, 2026-12-10): two pucks can come
+            // to rest overlapping in plan (centre distance < one diameter),
+            // wedged with z-fighting top faces — the black "scribble"
+            // artifact seen on white pucks in the Dec 10 captures. Real pucks
+            // cannot overlap; move the later one to a free spot on its half.
+            // Held pucks are skipped (the player may drag one over another).
+            float minDist = boardConfig.puckRadius * 2f * 0.95f;
+            for (int i = 0; i < _pucks.Count; i++)
+            {
+                var a = _pucks[i];
+                if (a == null || !a.IsResting || a.IsHeld) continue;
+                for (int j = i + 1; j < _pucks.Count; j++)
+                {
+                    var b = _pucks[j];
+                    if (b == null || !b.IsResting || b.IsHeld) continue;
+                    Vector3 pa = a.transform.position; pa.y = 0f;
+                    Vector3 pb = b.transform.position; pb.y = 0f;
+                    if (Vector3.Distance(pa, pb) >= minDist) continue;
+                    PlayerSide half = board.HalfOf(b.transform.position);
+                    Vector3 free = board.GetRespawnPosition(half);
+                    Debug.Log("GameManager: puck " + b.Id + " was resting overlapped (dist=" + Vector3.Distance(pa, pb).ToString("F2") + ") — moving it to a free spot on its half.");
+                    b.Respawn(free);
+                    break;
+                }
+            }
         }
 
         // ------------------------------------------------------------------

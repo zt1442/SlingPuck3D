@@ -53,4 +53,8 @@ ProjectSettings/ Unity project settings (portrait orientation, WebGL)
 
 ## Status
 
-Portrait v2 rebuild in progress — gameplay, AI difficulties and QA harness verified in the Editor; WebGL build and browser playtest to follow.
+Production polish COMPLETE 2026-12-10 (design approved by owner 2026-12-10 16:34 PKT; license reactivated same day). Visual tail applied, burst/confetti retuned and probe-verified, puck-pop root-fixed, Easy AI retuned, full QA re-run PASS (harness 162/162, SceneValidator 163/163), WebGL build 16,477,939 bytes Brotli-verified, and the FIRST real browser playtest passed (Firefox 162 under Xvfb: menu → START GAME → drag shot through the gate, timer live, 0 failed resources). Gates: Visual Fidelity PASS, Authored Architecture PASS (see `docs/`). Release still needs the owner's release approval.
+
+Download the polished WebGL build: https://muse.ai/files/1457883744083339/1217667931204353/nbukklhhr146d9sibxyi25h1/SlingPuck3D-WebGL-polish-final.zip (16,166,566 bytes; link expires 2026-12-12 17:31 PKT). Unzip and serve the folder over HTTP (e.g. `python3 -m http.server`), then open `index.html` in a browser.
+
+Honest limits: no reference video exists (still photo only), so motion timing is estimated; no real-device frame profiling (browser FPS measured was software-rendered: 8.8 menu / 9.8 game on a weak VM — not a device number); Easy AI human balance unverified (needs a real person to play); known-minor dark hatch where resting pucks touch.

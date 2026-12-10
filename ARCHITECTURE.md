@@ -4,7 +4,7 @@
 - **Engine:** Unity 6000.0.85f2 LTS, URP, WebGL target. Single scene for gameplay; menu is UI, not a scene.
 - **Format:** FAST simultaneous play, 5 pucks per side, best-of-3 rounds, sudden-death overtime on a tied timer.
 - **Modes:** Player vs AI (Easy / Normal / Hard) and local 2-player (both ends, mouse/touch).
-- **Status (v2, 2026-12-09):** portrait 9:16 mobile rebuild of the v1 landscape build (delivered 2026-12-08, 16 MB WebGL). No networking is built. Multiplayer is a future update; see §12.
+- **Status (polish complete, 2026-12-10):** portrait 9:16 mobile rebuild of the v1 landscape build (delivered 2026-12-08, 16 MB WebGL); production polish finished 2026-12-10 — visual tail applied, burst/confetti retuned, puck-pop root-fixed, Easy AI retuned, QA re-run PASS (162/162 harness, 163/163 SceneValidator), WebGL build 16,477,939 bytes Brotli-verified, first real browser playtest PASS (Firefox 162). SampleScene.unity removed. No networking is built. Multiplayer is a future update; see §12.
 - **v2 locked decisions:** portrait throughout (board vertical on screen, P1 bottom / P2 top, gate middle); ZERO runtime object creation in gameplay code (§14); all 10 pucks, both bands, both controllers, all effects and audio sources pre-placed in the scene with Inspector references; AudioMixer added (§11).
 - **Source of truth for rules:** `RESEARCH.md`. If this doc and `RESEARCH.md` disagree on a rule, `RESEARCH.md` wins.
 

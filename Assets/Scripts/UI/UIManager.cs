@@ -219,11 +219,25 @@ namespace SlingPuck
             SetButtonSelected(hardButton, index == 2);
         }
 
+        /// <summary>Selected mode / difficulty state (production polish):
+        /// the Button Image colour IS the state — gold background + black
+        /// label when selected, dark background + white label when not.
+        /// The old version only tinted ColorBlock.normalColor, which
+        /// multiplies the Image colour: ButtonDark * gold is a dark brown
+        /// ~indistinguishable from ButtonDark * white, so the selection was
+        /// invisible in every menu screenshot.</summary>
         static void SetButtonSelected(Button button, bool selected)
         {
             if (button == null) return;
+            var img = button.GetComponent<Image>();
+            if (img != null)
+                img.color = selected ? new Color(0.95f, 0.75f, 0.25f) : new Color(0.20f, 0.22f, 0.30f);
+            var label = button.GetComponentInChildren<Text>();
+            if (label != null) label.color = selected ? Color.black : Color.white;
+            // Neutral tint from here on — the Image colour carries the
+            // state, so the ColorBlock must not multiply it further.
             var colors = button.colors;
-            colors.normalColor = selected ? new Color(0.95f, 0.75f, 0.25f) : Color.white;
+            colors.normalColor = Color.white;
             button.colors = colors;
         }
     }

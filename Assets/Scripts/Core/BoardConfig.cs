@@ -33,9 +33,9 @@ namespace SlingPuck
         public float roundEndDelay = 2.5f;    // pause on the round-win screen
 
         [Header("Portrait camera (v2 — framing is data, see ARCHITECTURE.md §9)")]
-        [Tooltip("End-on angled top-down view from the P1 end (-X). Board length recedes into the distance and reads vertical on a 9:16 screen. Elevation ~70 deg, distance ~11.5, FOV 50: board fills ~97% of the width, ~74% of the height, leaving room for the HUD top bar and the power bar.")]
-        public Vector3 cameraPosition = new Vector3(-3.93f, 10.81f, 0f);
+        [Tooltip("End-on angled top-down view from the P1 end (-X). Board length recedes into the distance and reads vertical on a 9:16 screen. Elevation ~70 deg, distance ~10.6, FOV 52: board fills ~98% of the width at 1440x3200, ~75% of the height, leaving room for the HUD top bar and the power bar. (Production polish 2026-12-09: was (-3.93, 10.81, 0) / FOV 50 — board 72.5% of height; the far-rail width at the 0.45 aspect caps any further zoom.)")]
+        public Vector3 cameraPosition = new Vector3(-3.6f, 10.0f, 0f);
         public Vector3 cameraLookTarget = new Vector3(0f, 0f, 0f);
-        public float cameraFieldOfView = 50f;
+        public float cameraFieldOfView = 52f;
     }
 }

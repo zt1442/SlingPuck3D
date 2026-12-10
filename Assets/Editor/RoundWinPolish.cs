@@ -13,9 +13,13 @@ using UnityEngine.UI;
 /// What it does:
 ///   1. RoundEndPanel Image alpha 1.0 -> 0.55, so the board shows through
 ///      dimmed behind the round-win screen instead of opaque black.
-///   2. Adds a centred "RoundEndBanner" pill (dark, 0.80 alpha, 960x200
-///      at y=+30) as the panel's first child, behind the win text
-///      (y=+80) and note (y=-20), so the text stays readable over the board.
+///   2. Adds a centred "RoundEndBanner" pill (dark, 0.80 alpha, 760x200
+///      at y=+180) as the panel's first child, behind the win text
+///      (y=+230) and note (y=+130), so the text stays readable over the
+///      board. Production polish 2026-12-09: the pill was 960x200 at
+///      y=+30 — it spanned edge-to-edge, sat over the divider and its
+///      note overlapped the board's SLING PUCK plaque. At 760 wide and
+///      y=+180 its bottom edge (+80) clears both.
 /// Run: ./run-unity.sh -batchmode -nographics -executeMethod RoundWinPolish.Apply -quit
 /// </summary>
 public static class RoundWinPolish
@@ -37,7 +41,11 @@ public static class RoundWinPolish
         var existing = panel.Find("RoundEndBanner");
         if (existing != null)
         {
-            Debug.Log("RoundWinPolish: RoundEndBanner already present — skipping creation.");
+            // Reposition an existing banner to the polished geometry.
+            var ert = existing.GetComponent<RectTransform>();
+            ert.anchoredPosition = new Vector2(0f, 180f);
+            ert.sizeDelta = new Vector2(760f, 200f);
+            Debug.Log("RoundWinPolish: RoundEndBanner repositioned to 760x200 at y=+180.");
         }
         else
         {
@@ -46,13 +54,13 @@ public static class RoundWinPolish
             var rt = pill.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(0f, 30f);
-            rt.sizeDelta = new Vector2(960f, 200f);
+            rt.anchoredPosition = new Vector2(0f, 180f);
+            rt.sizeDelta = new Vector2(760f, 200f);
             var pillImg = pill.AddComponent<Image>();
             pillImg.color = new Color(0.05f, 0.06f, 0.10f, 0.80f);
             // First child, so it renders behind RoundEndText / RoundEndNote.
             pill.transform.SetSiblingIndex(0);
-            Debug.Log("RoundWinPolish: RoundEndBanner pill added (960x200 at y=+30, alpha 0.80).");
+            Debug.Log("RoundWinPolish: RoundEndBanner pill added (760x200 at y=+180, alpha 0.80).");
         }
 
         EditorSceneManager.MarkSceneDirty(scene);
